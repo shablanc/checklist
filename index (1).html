@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>별밤 정모 장보기 🛒</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f7f5f0;
+    --card: #ffffff;
+    --text: #1a1a1a;
+    --muted: #888;
+    --border: #e8e4dc;
+    --accent: #ff5a3c;
+    --accent-light: #fff0ed;
+    --check-bg: #1a1a1a;
+    --new: #ff5a3c;
+    --new-bg: #fff0ed;
+    --note-bg: #e9f6f0;
+    --note: #1a6645;
+    --qty-bg: #f0ede8;
+    --qty: #666;
+    --progress-bg: #e8e4dc;
+    --done-line: #bbb;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    min-height: 100vh;
+    padding-bottom: 3rem;
+  }
+
+  header {
+    background: var(--text);
+    color: #fff;
+    padding: 2rem 1.5rem 1.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  header h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+
+  header .sub {
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 12px;
+  }
+
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .progress-bar {
+    flex: 1;
+    height: 4px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 99px;
+    transition: width 0.3s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .progress-label {
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+    font-family: 'Space Grotesk', sans-serif;
+    min-width: 44px;
+    text-align: right;
+  }
+
+  main {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+
+  .section {
+    background: var(--card);
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .section-header .icon {
+    font-size: 16px;
+  }
+
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 16px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.12s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .item:last-child { border-bottom: none; }
+  .item:active { background: #f7f5f0; }
+
+  .item.checked {
+    background: #fafafa;
+  }
+
+  .item.checked .item-name {
+    text-decoration: line-through;
+    color: var(--done-line);
+  }
+
+  .checkbox {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 1.5px solid #ccc;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .item.checked .checkbox {
+    background: var(--check-bg);
+    border-color: var(--check-bg);
+  }
+
+  .checkmark {
+    display: none;
+    width: 12px;
+    height: 12px;
+  }
+
+  .item.checked .checkmark {
+    display: block;
+  }
+
+  .item-name {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    transition: color 0.15s;
+    line-height: 1.4;
+  }
+
+  .badges {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 99px;
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+
+  .badge-new {
+    background: var(--new-bg);
+    color: var(--new);
+  }
+
+  .badge-note {
+    background: var(--note-bg);
+    color: var(--note);
+  }
+
+  .badge-qty {
+    background: var(--qty-bg);
+    color: var(--qty);
+  }
+
+  .reset-btn {
+    display: block;
+    margin: 0 auto;
+    margin-top: 0.5rem;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 8px 20px;
+    font-size: 13px;
+    color: var(--muted);
+    font-family: 'Noto Sans KR', sans-serif;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .reset-btn:hover { border-color: #aaa; color: var(--text); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>별밤 정모 장보기 🛒</h1>
+  <div class="sub">25명 · 파티룸 · 12시간</div>
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="pfill" style="width:0%"></div></div>
+    <span class="progress-label" id="plabel">0 / 0</span>
+  </div>
+</header>
+
+<main id="main"></main>
+<button class="reset-btn" onclick="resetAll()">전체 초기화</button>
+
+<script>
+const sections = [
+  {
+    icon: "🍿",
+    title: "과자",
+    items: [
+      { name: "홈런볼", qty: "3~4봉" },
+      { name: "메론킥", qty: "3~4봉" },
+      { name: "미쯔", qty: "3~4봉" },
+      { name: "매운새우깡", qty: "3~4봉" },
+    ]
+  },
+  {
+    icon: "🧃",
+    title: "음료수",
+    items: [
+      { name: "사이다", qty: "1.5L × 3" },
+      { name: "콜라", qty: "1.5L × 3" },
+      { name: "제로콜라", qty: "1.5L × 3" },
+      { name: "펩시 제로라임", qty: "1.5L × 2" },
+      { name: "밀키스 제로", qty: "1.5L × 2" },
+      { name: "파워에이드", qty: "600mL × 10" },
+      { name: "밀키스", qty: "1.5L × 2" },
+      { name: "토닉워터", qty: "250mL × 6" },
+      { name: "모구모구 or 미니멜츠", qty: "15~20개" },
+      { name: "초코우유", qty: "200mL × 10" },
+    ]
+  },
+  {
+    icon: "🍶",
+    title: "술",
+    items: [
+      { name: "소주 (후레쉬 or 새로)", qty: "20~25병" },
+      { name: "맥주", qty: "30캔 이상" },
+      { name: "기타 달달한 술", qty: "3~4병" },
+    ]
+  },
+  {
+    icon: "🔥",
+    title: "고기 & 반찬",
+    items: [
+      { name: "삼겹살 / 목살", qty: "5~6kg" },
+      { name: "쌈장", qty: "대용량 2개" },
+      { name: "쌈무", qty: "2팩" },
+      { name: "김치", qty: "2~3kg" },
+      { name: "마늘 / 파", qty: "1팩씩" },
+      { name: "깻잎 / 상추", qty: "2~3봉" },
+      { name: "소금 / 참기름", qty: "소량" },
+    ]
+  },
+  {
+    icon: "🧻",
+    title: "일회용품",
+    items: [
+      { name: "접시", qty: "50개 이상" },
+      { name: "수저 세트", qty: "25세트" },
+      { name: "종이컵", qty: "100개" },
+      { name: "플라스틱 소주컵", qty: "50개 이상" },
+      { name: "집게 / 가위", qty: "2~3세트" },
+      { name: "비닐 / 쓰레기봉투", qty: "5장+" },
+      { name: "호일 (알루미늄)", qty: "1롤" },
+    ]
+  },
+  {
+    icon: "🧊",
+    title: "기타",
+    items: [
+      { name: "얼음", qty: "얼마나?" },
+      { name: "생수", qty: "2L × 10" },
+      { name: "물티슈", qty: "3~4팩" },
+      { name: "키친타월", qty: "2롤" },
+      { name: "라면 (야식용)", qty: "10개" },
+      { name: "숯 / 착화제", qty: "파티룸 확인" },
+    ]
+  }
+];
+
+const STORAGE_KEY = 'byulmam_checklist_v1';
+let checked = {};
+
+function load() {
+  try { checked = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { checked = {}; }
+}
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(checked));
+}
+
+function toggle(key) {
+  checked[key] = !checked[key];
+  save();
+  updateItem(key);
+  updateProgress();
+}
+
+function updateItem(key) {
+  const el = document.querySelector(`[data-key="${key}"]`);
+  if (!el) return;
+  if (checked[key]) el.classList.add('checked');
+  else el.classList.remove('checked');
+}
+
+function updateProgress() {
+  let total = 0, done = 0;
+  sections.forEach((s, si) => s.items.forEach((_, ii) => {
+    total++;
+    if (checked[si + '-' + ii]) done++;
+  }));
+  document.getElementById('pfill').style.width = (done / total * 100) + '%';
+  document.getElementById('plabel').textContent = done + ' / ' + total;
+}
+
+function resetAll() {
+  if (!confirm('체크 전부 초기화할까요?')) return;
+  checked = {};
+  save();
+  document.querySelectorAll('.item').forEach(el => el.classList.remove('checked'));
+  updateProgress();
+}
+
+function render() {
+  const main = document.getElementById('main');
+  main.innerHTML = '';
+  sections.forEach((sec, si) => {
+    const div = document.createElement('div');
+    div.className = 'section';
+    div.innerHTML = `<div class="section-header"><span class="icon">${sec.icon}</span>${sec.title}</div>`;
+    sec.items.forEach((item, ii) => {
+      const key = si + '-' + ii;
+      const el = document.createElement('div');
+      el.className = 'item' + (checked[key] ? ' checked' : '');
+      el.dataset.key = key;
+      el.onclick = () => toggle(key);
+
+      const badges = [];
+      if (item.isNew) badges.push(`<span class="badge badge-new">추가</span>`);
+      if (item.note) badges.push(`<span class="badge badge-note">${item.note}</span>`);
+      badges.push(`<span class="badge badge-qty">${item.qty}</span>`);
+
+      el.innerHTML = `
+        <div class="checkbox">
+          <svg class="checkmark" viewBox="0 0 12 12" fill="none">
+            <polyline points="1.5,6 4.5,9.5 10.5,2.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span class="item-name">${item.name}</span>
+        <div class="badges">${badges.join('')}</div>
+      `;
+      div.appendChild(el);
+    });
+    main.appendChild(div);
+  });
+  updateProgress();
+}
+
+load();
+render();
+</script>
+</body>
+</html>
